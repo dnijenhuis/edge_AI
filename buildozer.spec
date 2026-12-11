@@ -1,5 +1,14 @@
 [app]
 
+# Target a stable Android API version
+android.api = 35
+
+# Use the Android SDK available on the GitHub runner
+android.sdk_path = /usr/local/lib/android/sdk
+
+# Prevent automatic updates to newer SDK components
+android.skip_update = True
+
 # Name displayed on the phone
 title = Edge AI Trial
 
