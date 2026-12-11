@@ -1,6 +1,6 @@
 name: Build Android APK
 
-# Allow manual execution.
+# Allow the compilation to be started manually.
 on:
   workflow_dispatch:
 
@@ -16,24 +16,39 @@ jobs:
 
     steps:
 
-      # Download the repository files.
+      # ========================================================
+      # 1. DOWNLOAD PROJECT FILES
+      # ========================================================
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Configure Python.
+
+      # ========================================================
+      # 2. CONFIGURE PYTHON
+      # ========================================================
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # Configure Java.
+
+      # ========================================================
+      # 3. CONFIGURE JAVA
+      # ========================================================
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      # Install the required Linux dependencies.
+
+      # ========================================================
+      # 4. INSTALL LINUX DEPENDENCIES
+      # ========================================================
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
@@ -45,33 +60,75 @@ jobs:
             automake autopoint gettext \
             build-essential libltdl-dev
 
-      # Install Buildozer.
+
+      # ========================================================
+      # 5. INSTALL BUILDOZER
+      # ========================================================
+
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip
           python -m pip install buildozer setuptools wheel
           python -m pip install cython==0.29.34
 
-      # Explicitly install stable Android SDK components.
-      - name: Install Android SDK components
-        run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
 
-      # Verify that AIDL is available.
+      # ========================================================
+      # 6. CONFIGURE ANDROID SDK
+      # ========================================================
+
+      # Install the Android command-line tools and explicitly
+      # select stable versions of the Android SDK components.
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+
+      # ========================================================
+      # 7. VERIFY ANDROID SDK MANAGER
+      # ========================================================
+
+      # Verify that sdkmanager is installed and accessible.
+
+      - name: Verify Android SDK Manager
+        run: |
+          which sdkmanager
+          sdkmanager --version
+          echo "Android SDK location: $ANDROID_HOME"
+
+
+      # ========================================================
+      # 8. VERIFY ANDROID BUILD TOOLS
+      # ========================================================
+
+      # Verify that the required AIDL executable is available.
+
       - name: Verify Android Build Tools
         run: |
           ls "$ANDROID_HOME/build-tools/35.0.0/"
           test -x "$ANDROID_HOME/build-tools/35.0.0/aidl"
 
-      # Compile the Python application.
+
+      # ========================================================
+      # 9. COMPILE ANDROID APPLICATION
+      # ========================================================
+
+      # Execute Buildozer to package the Python application
+      # and its dependencies into an Android APK.
+
       - name: Build Android APK
         run: |
           buildozer -v android debug
 
-      # Make the APK available for download.
+
+      # ========================================================
+      # 10. UPLOAD ANDROID APK
+      # ========================================================
+
+      # Make the generated APK available for download
+      # through the GitHub Actions interface.
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
