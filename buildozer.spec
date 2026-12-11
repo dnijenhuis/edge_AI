@@ -1,46 +1,84 @@
 [app]
 
-# Target a stable Android API version
-android.api = 35
+# ==============================================================
+# 1. APPLICATION INFORMATION
+# ==============================================================
 
-# Use the Android SDK available on the GitHub runner
-android.sdk_path = /usr/local/lib/android/sdk
-
-# Prevent automatic updates to newer SDK components
-android.skip_update = True
-
-# Name displayed on the phone
+# Application name displayed on the Android device.
 title = Edge AI Trial
 
-# Unique application identifier
+# Unique application identifier.
 package.name = edgeaitrial
 package.domain = org.edgeai
 
-# Directory containing the application files
-source.dir = .
-
-# File extensions included in the APK
-source.include_exts = py,png,jpg,jpeg,kv,atlas
-
-# Application version
+# Application version.
 version = 0.1
 
-# Required Python libraries
+
+# ==============================================================
+# 2. SOURCE FILES
+# ==============================================================
+
+# Directory containing main.py and the application resources.
+source.dir = .
+
+# File extensions to include in the Android APK.
+source.include_exts = py,png,jpg,jpeg,kv,atlas
+
+# Directories that should not be included in the application.
+source.exclude_dirs = .git,.github,.venv,bin,.buildozer
+
+
+# ==============================================================
+# 3. PYTHON LIBRARIES
+# ==============================================================
+
+# Required Python interpreter and external libraries.
 requirements = python3,kivy
 
-# Screen settings
+
+# ==============================================================
+# 4. APPLICATION DISPLAY SETTINGS
+# ==============================================================
+
+# Display the application in portrait mode.
 orientation = portrait
+
+# Retain the Android system status bar.
 fullscreen = 0
 
-# Processor architecture of the phone
+
+# ==============================================================
+# 5. ANDROID CONFIGURATION
+# ==============================================================
+
+# Target Android API 35 (Android 15).
+android.api = 35
+
+# Minimum supported Android API.
+android.minapi = 24
+
+# Target the 64-bit ARM processor architecture.
 android.archs = arm64-v8a
 
-# Automatically accept Android SDK licenses
+# Use the Android SDK installed on the GitHub runner.
+android.sdk_path = /usr/local/lib/android/sdk
+
+# Prevent Buildozer from automatically updating SDK components.
+android.skip_update = True
+
+# Automatically accept Android SDK license agreements.
 android.accept_sdk_license = True
 
 
 [buildozer]
 
-# Compilation logging settings
+# ==============================================================
+# 6. BUILDOZER CONFIGURATION
+# ==============================================================
+
+# Display detailed compilation logs for troubleshooting.
 log_level = 2
+
+# Display a warning when Buildozer is executed as root.
 warn_on_root = 1
