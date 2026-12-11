@@ -1,0 +1,37 @@
+name: Build Android APK
+
+# Allow the user to start compilation manually.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  build-android:
+
+    # Use a Linux computer hosted by GitHub.
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # Download the repository files to the server.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Compile the Python application using Buildozer.
+      - name: Build Android application
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          workdir: .
+          buildozer_version: stable
+
+      # Make the generated APK available for download.
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Edge_AI_Trial_APK
+          path: ${{ steps.buildozer.outputs.filename }}
