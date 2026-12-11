@@ -76,9 +76,6 @@ jobs:
       # 6. CONFIGURE ANDROID SDK
       # ========================================================
 
-      # Install the Android command-line tools and explicitly
-      # select stable versions of the Android SDK components.
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -89,8 +86,6 @@ jobs:
       # 7. VERIFY ANDROID SDK MANAGER
       # ========================================================
 
-      # Verify that sdkmanager is installed and accessible.
-
       - name: Verify Android SDK Manager
         run: |
           which sdkmanager
@@ -99,10 +94,30 @@ jobs:
 
 
       # ========================================================
-      # 8. VERIFY ANDROID BUILD TOOLS
+      # 8. FIX BUILDOZER SDK MANAGER PATH
       # ========================================================
 
-      # Verify that the required AIDL executable is available.
+      # Buildozer expects the SDK Manager in a legacy directory.
+      # Create a symbolic link to the modern SDK installation.
+
+      - name: Fix Buildozer SDK Manager path
+        run: |
+          SDKMANAGER_PATH=$(readlink -f "$(command -v sdkmanager)")
+
+          sudo mkdir -p "$ANDROID_HOME/tools/bin"
+
+          sudo ln -sf "$SDKMANAGER_PATH" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+
+          # Verify that the symbolic link works.
+          ls -l "$ANDROID_HOME/tools/bin/sdkmanager"
+
+          "$ANDROID_HOME/tools/bin/sdkmanager" --version
+
+
+      # ========================================================
+      # 9. VERIFY ANDROID BUILD TOOLS
+      # ========================================================
 
       - name: Verify Android Build Tools
         run: |
@@ -111,11 +126,8 @@ jobs:
 
 
       # ========================================================
-      # 9. COMPILE ANDROID APPLICATION
+      # 10. COMPILE ANDROID APPLICATION
       # ========================================================
-
-      # Execute Buildozer to package the Python application
-      # and its dependencies into an Android APK.
 
       - name: Build Android APK
         run: |
@@ -123,11 +135,8 @@ jobs:
 
 
       # ========================================================
-      # 10. UPLOAD ANDROID APK
+      # 11. UPLOAD ANDROID APK
       # ========================================================
-
-      # Make the generated APK available for download
-      # through the GitHub Actions interface.
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
